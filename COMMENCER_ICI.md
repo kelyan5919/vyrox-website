@@ -1,35 +1,35 @@
-# VYROX — Connexion Discord (V2.6)
+# VYROX V3.0 — Installation de la version complète
 
-## 1. Importer le site
-Importer le contenu de ce ZIP dans le dossier `VYROX_SITE_VERCEL` du dépôt existant, puis Commit changes. Garder les réglages Vercel actuels. Utiliser le domaine de production (pas l'URL de prévisualisation).
+Cette archive est un site complet, pas un patch. Elle conserve le design V2.8 et les pages client/admin, avis, licences, promotions et mises à jour. Elle ne contient aucun secret et ne modifie pas le backend Render ni PostgreSQL. Les anciens guides README et CONFIGURATION_ADMIN décrivent l'installation historique du backend, pas une opération à refaire maintenant.
 
-## 2. Discord Developer Portal
-Dans https://discord.com/developers/applications, sélectionner l'application Discord existante, puis OAuth2. Dans Redirects, ajouter exactement :
+## 1. GitHub et Vercel
 
-`https://vyrox-website-alpha.vercel.app/v1/auth/discord/callback`
+- Sauvegarder le dépôt GitHub actuel. Extraire le ZIP dans un nouveau dossier.
+- Dans le dépôt `vyrox-website` branche `main`, importer le **contenu** du dossier extrait à la racine : `api`, `lib`, `public`, `backend-connector`, `tests`, `package.json`, `vercel.json` et les autres fichiers. Ne pas importer le ZIP ni créer un dossier VYROX_SITE_VERCEL. Ne pas importer de .env réel.
+- Vercel > Settings > Build and Deployment : Root Directory vide, Framework Other, Node 22.x, Build Command npm run build, Output Directory public.
+- Garder les variables Production suivantes :
+  - SITE_ORIGIN=https://vyrox-website-alpha.vercel.app
+  - VYROX_BACKEND_URL=https://vyrox-backend-nchm.onrender.com
+  - VYROX_DOWNLOAD_ORIGIN=https://vyrox-backend-nchm.onrender.com
+  - VYROX_OWNER_DISCORD_ID : identifiant numérique réel du propriétaire (identique à Render).
+- Les trois URL publiques ont des valeurs par défaut dans `lib/deployment.mjs` pour ce projet précis. Les valeurs explicitement invalides sont refusées. Aucune valeur par défaut pour le propriétaire, aucun secret dans le code.
+- Dans Deployments, sélectionner le commit V3, puis promouvoir ce déploiement. Si l'ancien rollback est toujours actif, Overview > Undo Rollback, choisir V3. Ne pas sélectionner Instant Rollback.
+- Alternative officielle, depuis PowerShell avec Node installé, après connexion au compte autorisé : `npx vercel@latest promote URL_DU_DEPLOIEMENT_V3` (remplacer par l'URL unique visible dans les détails du déploiement, et confirmer le projet). Cette commande ne crée pas de nouveau projet.
+- Doc : https://vercel.com/docs/instant-rollback
 
-Enregistrer. Le bot n'a pas besoin de permissions administrateur pour la connexion. Le Client ID et le Client Secret OAuth2 sont distincts du token du bot. Ne jamais communiquer le secret, ni le publier dans GitHub.
+## 2. Contrôle avant connexion
 
-## 3. Backend — étape indispensable
-Le site doit atteindre le véritable serveur Fastify VYROX via HTTPS. Si le serveur tourne seulement sur localhost:8081, Vercel ne peut pas le joindre. Prévoir un hébergement adapté avec un adulte responsable ; ne pas ouvrir les ports de ton PC ou de PostgreSQL sur Internet.
+Exécuter `VERIFIER_VYROX.cmd` après promotion. Ou ouvrir manuellement :
 
-Une fois le backend hébergé, suivre CONFIGURATION_ADMIN.md : installer les connecteurs, conserver la base PostgreSQL existante, configurer ses variables privées DISCORD_CLIENT_ID et DISCORD_CLIENT_SECRET, PUBLIC_API_URL et WEB_ORIGIN (origine du site), VYROX_OWNER_DISCORD_ID (ton ID utilisateur Discord, pas celui du bot), VYROX_PUBLIC_BASE_URL (origine HTTPS du backend). Le compte doit avoir le rôle owner dans la base selon la procédure existante.
+1. https://vyrox-website-alpha.vercel.app/version.json — version 3.0.0-stable.
+2. https://vyrox-website-alpha.vercel.app/v1/gateway-status — version 3.0.0-stable, ready true, état des variables (configured/default/missing/invalid). Aucun identifiant ou secret n'est affiché. `ready` concerne la configuration de la passerelle, pas la santé du backend.
+3. https://vyrox-website-alpha.vercel.app/v1/me — HTTP 401 Connexion requise sans session. Cela ne teste pas le backend : la passerelle bloque les accès anonymes localement.
+4. https://vyrox-backend-nchm.onrender.com/health — HTTP 200 avec ok true si PostgreSQL est accessible. Un démarrage à froid peut retarder la réponse.
+5. https://vyrox-website-alpha.vercel.app/login — relancer un nouveau parcours Discord, pas un ancien callback.
+6. https://vyrox-website-alpha.vercel.app/admin/login — tester le propriétaire et vérifier le refus pour un compte client ordinaire.
 
-Dans Vercel, variables de production : SITE_ORIGIN, VYROX_BACKEND_URL, VYROX_OWNER_DISCORD_ID, VYROX_DOWNLOAD_ORIGIN. Voir .env.example et CONFIGURATION_ADMIN.md. Ne jamais utiliser une URL exemple comme vraie adresse. Redéployer après avoir enregistré les variables.
+Si la version est absente, l'ancien déploiement est probablement encore actif. Si version.json affiche V3 mais pas gateway-status, vérifier les sources api/lib et les rewrites. Si une variable est invalide, corriger uniquement celle-ci puis reconstruire/promouvoir. Si le backend est indisponible, consulter les logs Render. Ne jamais partager les URL OAuth complètes, cookies, clés ou secrets.
 
-## 4. Tester
-- Ouvrir https://vyrox-website-alpha.vercel.app/account
-- Continuer avec Discord (actif une fois la configuration complète).
-- Ouvrir https://vyrox-website-alpha.vercel.app/admin avec le compte propriétaire. Un compte client doit recevoir un refus.
-- Les avis, licences et mises à jour utilisent le backend existant.
+## 3. Limites
 
-Le site ne demande pas le mot de passe Discord. Google et e-mail ne sont pas activés : il manque un système de connexion et de liaison de comptes validé pour ces fournisseurs. Aucun faux compte ou paiement n'est créé. Les tests sont locaux avec backend simulé ; la connexion réelle nécessite tes réglages et ton hébergement.
-
-## V2.8 — Remplacer la maquette Ultra
-Le fichier `public/vyrox-ultra-preview.png` est une illustration, pas une capture de l'application Windows. Pour utiliser la véritable interface, ouvrir VYROX en Ultra, prendre une capture sans informations personnelles ou clés de licence, l'enregistrer en PNG et remplacer ce fichier (idéalement format 1200 × 740). Adapter le texte alternatif et la légende dans `lib/views.mjs` une fois la vraie capture ajoutée.
-
-Accès client : https://vyrox-website-alpha.vercel.app/login
-
-Accès propriétaire : https://vyrox-website-alpha.vercel.app/admin/login
-
-Les boutons de connexion Discord sont désactivés tant que la configuration HTTPS n'est pas renseignée. Le rôle owner et l'identifiant Discord doivent correspondre côté serveur ; aucune authentification factice n'est proposée.
+Les tests locaux utilisent Node 22 et un backend simulé ; pas d'accès à ton compte Vercel, Discord ou PostgreSQL. La connexion réelle et les actions admin ne sont pas garanties avant les tests de production. Les plans d'hébergement gratuits peuvent se mettre en veille et ne fournissent pas nécessairement de stockage durable. Ne pas publier de mises à jour sur un disque éphémère. Aucun système de paiement, Google ou e-mail n'est ajouté. Vérifier les conditions d'âge et d'usage commercial des hébergeurs avec un adulte responsable avant une publication commerciale.

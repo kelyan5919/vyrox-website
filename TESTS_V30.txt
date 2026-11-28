@@ -1,0 +1,144 @@
+v22.16.0
+
+> vyrox-website@3.0.0 build
+> node --check api/gateway.js && node --check public/site.js && node --check public/panel.js && node --check public/motion.js && node --check backend-connector/install-upload.mjs && node --check backend-connector/install-reviews.mjs && node --check lib/deployment.mjs && node --check lib/gateway-core.mjs && node --check lib/views.mjs
+
+
+> vyrox-website@3.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: production fallback uses only known public HTTPS addresses; owner is never invented
+ok 1 - production fallback uses only known public HTTPS addresses; owner is never invented
+  ---
+  duration_ms: 1.170755
+  type: 'test'
+  ...
+# Subtest: trim, trailing slash, and optional distribution are supported
+ok 2 - trim, trailing slash, and optional distribution are supported
+  ---
+  duration_ms: 0.229102
+  type: 'test'
+  ...
+# Subtest: explicit invalid addresses fail closed and identify only the key
+ok 3 - explicit invalid addresses fail closed and identify only the key
+  ---
+  duration_ms: 1.223923
+  type: 'test'
+  ...
+# Subtest: local mode never silently connects to live production
+ok 4 - local mode never silently connects to live production
+  ---
+  duration_ms: 0.257093
+  type: 'test'
+  ...
+# VYROX_CONFIG {"SITE_ORIGIN":"default","VYROX_BACKEND_URL":"invalid","VYROX_DOWNLOAD_ORIGIN":"default","VYROX_OWNER_DISCORD_ID":"missing"}
+# Subtest: production HTTP diagnosis, direct rewrite, absent owner and invalid config
+ok 5 - production HTTP diagnosis, direct rewrite, absent owner and invalid config
+  ---
+  duration_ms: 46.955726
+  type: 'test'
+  ...
+# Subtest: deny by default and separate owner routes
+ok 6 - deny by default and separate owner routes
+  ---
+  duration_ms: 1.999548
+  type: 'test'
+  ...
+# Subtest: owner must match exact identity and role
+ok 7 - owner must match exact identity and role
+  ---
+  duration_ms: 0.164845
+  type: 'test'
+  ...
+# Subtest: origin validation
+ok 8 - origin validation
+  ---
+  duration_ms: 0.384993
+  type: 'test'
+  ...
+# Subtest: cookie parsing fails closed on duplicate
+ok 9 - cookie parsing fails closed on duplicate
+  ---
+  duration_ms: 0.222632
+  type: 'test'
+  ...
+# Subtest: only trusted binary links
+ok 10 - only trusted binary links
+  ---
+  duration_ms: 0.236192
+  type: 'test'
+  ...
+# Subtest: admin section cannot inject HTML
+ok 11 - admin section cannot inject HTML
+  ---
+  duration_ms: 0.239557
+  type: 'test'
+  ...
+# Subtest: HTTP gateway: public access, protected admin and mutation, OAuth state
+ok 12 - HTTP gateway: public access, protected admin and mutation, OAuth state
+  ---
+  duration_ms: 89.669053
+  type: 'test'
+  ...
+# Subtest: login uses only configured Discord provider and correct entry point
+ok 13 - login uses only configured Discord provider and correct entry point
+  ---
+  duration_ms: 0.818369
+  type: 'test'
+  ...
+# Subtest: unconfigured or unavailable server never presents an active OAuth button
+ok 14 - unconfigured or unavailable server never presents an active OAuth button
+  ---
+  duration_ms: 0.136053
+  type: 'test'
+  ...
+# Subtest: Ultra preview and account switch are present on both pages
+ok 15 - Ultra preview and account switch are present on both pages
+  ---
+  duration_ms: 0.239697
+  type: 'test'
+  ...
+# Subtest: reviews route authorization is explicit and admin section exists
+ok 16 - reviews route authorization is explicit and admin section exists
+  ---
+  duration_ms: 1.051607
+  type: 'test'
+  ...
+# (node:13171) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: backend review handlers: consent, rating, owner only, no publication before moderation, withdrawal
+ok 17 - backend review handlers: consent, rating, owner only, no publication before moderation, withdrawal
+  ---
+  duration_ms: 86.076489
+  type: 'test'
+  ...
+# (node:13182) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: upload tickets are private owner routes
+ok 18 - upload tickets are private owner routes
+  ---
+  duration_ms: 1.749106
+  type: 'test'
+  ...
+# Subtest: ticket bound to draft and origin, single use
+ok 19 - ticket bound to draft and origin, single use
+  ---
+  duration_ms: 1.939109
+  type: 'test'
+  ...
+# Subtest: expired tickets and capacity
+ok 20 - expired tickets and capacity
+  ---
+  duration_ms: 0.470111
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 332.135777
