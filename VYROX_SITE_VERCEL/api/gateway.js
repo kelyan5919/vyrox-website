@@ -1,5 +1,5 @@
 import {classify,isOwner,origin,cookieValue,sameOriginMutation,isState,cleanDownload} from '../lib/gateway-core.mjs';
-import {message,account,admin} from '../lib/views.mjs';
+import {message,account,admin,loginView} from '../lib/views.mjs';
 const local=process.env.VYROX_LOCAL_DEV==='1'&&process.env.VERCEL!=='1';
 const session='opt_session',stateCookie='vyrox_oauth_state';
 function settings(){return {site:origin(process.env.SITE_ORIGIN,local),backend:origin(process.env.VYROX_BACKEND_URL,local),distribution:origin(process.env.VYROX_DOWNLOAD_ORIGIN||process.env.VYROX_BACKEND_URL,local),owner:process.env.VYROX_OWNER_DISCORD_ID||''}}
@@ -17,9 +17,11 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff');
  const q=query(req),view=typeof q.view==='string'?q.view:null,route=typeof q.route==='string'?q.route:null,method=req.method||'GET';
  if((view&&route)||(!view&&!route))return bad(res,404,'Route inconnue.');
- let cfg;try{cfg=settings()}catch{return view?html(res,503,message('Configuration requise','Le serveur VYROX n’est pas encore raccordé.')):bad(res,503,'Le serveur VYROX n’est pas configuré.');}
+ if(view&&(method!=='GET'||!['admin','account','login','admin-login'].includes(view)))return bad(res,404,'Page inconnue.');
+ const ownerView=view==='admin'||view==='admin-login', loginPage=view==='login'||view==='admin-login', mode=ownerView?'admin':'account';
+ let cfg;try{cfg=settings()}catch{return view?html(res,503,loginView(mode,'unconfigured')):bad(res,503,'Le serveur VYROX n’est pas configuré.');}
  try{
- if(view){res.setHeader('Content-Security-Policy',`default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' ${cfg.backend}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`);if(method!=='GET'||!['admin','account'].includes(view))return bad(res,404,'Page inconnue.');const id=await identity(cfg,req);if(id.status===401)return html(res,401,message('Connexion requise','Connecte-toi au compte utilisé dans VYROX.',true,view==='admin'));if(id.status!==200)return html(res,id.status===403?403:503,message('Accès indisponible','Session refusée ou serveur indisponible.'));if(view==='admin'&&!isOwner(id.user,cfg.owner))return html(res,403,message('Accès refusé','Cet espace est exclusivement réservé au propriétaire.'));return html(res,200,view==='admin'?admin(q.section):account());}
+ if(view){res.setHeader('Content-Security-Policy',`default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' ${cfg.backend}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`);if(method!=='GET'||!['admin','account','login','admin-login'].includes(view))return bad(res,404,'Page inconnue.');const id=await identity(cfg,req);if(id.status===401)return html(res,loginPage?200:401,loginView(mode,'ready')); if(id.status!==200)return html(res,id.status===403?403:503,message('Accès indisponible','Session refusée ou serveur indisponible.'));if(ownerView&&!isOwner(id.user,cfg.owner))return html(res,403,message('Accès refusé','Cet espace est exclusivement réservé au propriétaire.'));if(loginPage)return redirect(res,ownerView?'/admin':'/account');return html(res,200,ownerView?admin(q.section):account());}
  const kind=classify(method,route);if(!kind)return bad(res,404,'Route inconnue.');
  if(kind!=='desktop'&&!sameOriginMutation(method,req.headers.origin,cfg.site))return bad(res,403,'Origine non autorisée.');
  const cookie=safeCookie(req);if(kind==='user'||kind==='owner'){if(!cookie)return bad(res,401,'Connexion requise.');if(kind==='owner'){const id=await identity(cfg,req);if(id.status!==200)return bad(res,id.status===401?401:id.status===403?403:503,'Accès non disponible.');if(!isOwner(id.user,cfg.owner))return bad(res,403,'Accès réservé au propriétaire.');}}
@@ -35,5 +37,5 @@ export default async function handler(req,res){
  if(r.status===204){res.statusCode=204;return res.end()}
  if(!r.headers.get('content-type')?.includes('application/json'))return bad(res,502,'Réponse inattendue du serveur.');
  const result=await r.json();if(r.ok&&route.endsWith('/upload-ticket')){if(!/^[A-Za-z0-9_-]{43}$/.test(result.token||''))return bad(res,502,'Ticket invalide.');return json(res,200,{token:result.token,expiresIn:result.expiresIn,uploadUrl:cfg.backend+'/v1/'+route.replace(/upload-ticket$/,'zip')});}return json(res,r.status,route==='public/updates'?cleanDownload(result,cfg.distribution):result);
- }catch{return view?html(res,503,message('Serveur indisponible','VYROX ne peut pas joindre son serveur. Réessaie plus tard.')):bad(res,502,'Impossible de joindre le serveur VYROX.');}
+ }catch{return view?html(res,503,loginView(mode,'unavailable')):bad(res,502,'Impossible de joindre le serveur VYROX.');}
 }

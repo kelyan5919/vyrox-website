@@ -19,20 +19,18 @@ if(menu&&nav){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&compact.matches){close();menu.focus()}});
  compact.addEventListener('change',layout);layout();
 }
-// Seamless ticker: two equal groups, each wider than its viewport.
-const ticker=document.querySelector('.vx-ticker');
+// V27: independent ticker, left to right, equal repeated groups.
+const ticker=document.querySelector('.vx27-marquee');
 if(ticker){
- const control=ticker.querySelector('.vx-ticker-toggle'), win=ticker.querySelector('.vx-ticker-window');
- const track=ticker.querySelector('.vx-ticker-track'), group=track.firstElementChild, twin=track.lastElementChild;
- let manualPause=false, optedIn=false;
- const sync=()=>{const paused=manualPause||(reduced.matches&&!optedIn), en=document.documentElement.lang==='en';ticker.classList.toggle('is-paused',paused);ticker.classList.toggle('allow-motion',optedIn);control.setAttribute('aria-pressed',String(paused));control.setAttribute('aria-label',en?(paused?'Resume scrolling':'Pause scrolling'):(paused?'Activer le défilement':'Mettre le défilement en pause'));control.firstElementChild.textContent=paused?'▶':'Ⅱ';};
- const fit=()=>{const unit=group.firstElementChild;if(!unit)return;const w=unit.getBoundingClientRect().width;if(w<=0)return;const n=Math.max(2,Math.ceil(win.clientWidth/w)+1);while(group.children.length>n)group.lastElementChild.remove();while(group.children.length<n){const clone=unit.cloneNode(true);clone.setAttribute('aria-hidden','true');group.append(clone)}twin.replaceChildren(...Array.from(group.children,u=>u.cloneNode(true)));track.style.animationDuration=`${Math.max(14,group.getBoundingClientRect().width/83)}s`;};
- control.hidden=false;control.addEventListener('click',()=>{if(reduced.matches&&!optedIn){optedIn=true;manualPause=false}else manualPause=!manualPause;sync()});
- reduced.addEventListener('change',()=>{optedIn=false;manualPause=false;sync()});
- document.querySelector('#language')?.addEventListener('click',()=>{fit();sync()});
+ const win=ticker.querySelector('.vx27-window'), track=ticker.querySelector('.vx27-track');
+ const [group,twin]=track.children; const button=ticker.querySelector('.vx27-toggle');
+ let optedIn=false, paused=false;
+ const sync=()=>{const stop=paused||(reduced.matches&&!optedIn);ticker.classList.toggle('vx27-paused',stop);ticker.classList.toggle('vx27-opted',optedIn);button.textContent=stop?'▶':'Ⅱ';button.setAttribute('aria-pressed',String(stop));button.setAttribute('aria-label',stop?'Activer le défilement':'Mettre le défilement en pause');};
+ const fit=()=>{const unit=group.firstElementChild, w=unit.getBoundingClientRect().width;if(w<=0)return;const n=Math.max(2,Math.ceil(win.clientWidth/w)+1);while(group.children.length>n)group.lastElementChild.remove();while(group.children.length<n)group.append(unit.cloneNode(true));twin.replaceChildren(...Array.from(group.children,el=>el.cloneNode(true)));track.style.setProperty('--vx27-duration',`${group.getBoundingClientRect().width/85}s`);};
+ button.hidden=false;button.addEventListener('click',()=>{if(reduced.matches&&!optedIn){optedIn=true;paused=false}else paused=!paused;sync()});
+ reduced.addEventListener('change',()=>{optedIn=false;paused=false;sync()});
  if('ResizeObserver' in window)new ResizeObserver(fit).observe(win);
- if('IntersectionObserver' in window){const obs=new IntersectionObserver(([e])=>ticker.classList.toggle('offscreen',!e.isIntersecting));obs.observe(ticker);}
- document.fonts?.ready.then(fit);fit();sync();
+ document.fonts?.ready.then(fit);window.addEventListener('load',fit,{once:true});document.querySelector('#language')?.addEventListener('click',()=>setTimeout(fit,0));fit();sync();
 }
 
 // Pause decorative loops when the tab is not visible.
