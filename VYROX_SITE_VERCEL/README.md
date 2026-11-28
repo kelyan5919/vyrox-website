@@ -1,6 +1,12 @@
-# VYROX — Site web et espace propriétaire
+# VYROX — Site web V2 et espace propriétaire
 
 Projet unique à importer dans Vercel. Site public responsive, thème spatial, espace client et administration distincte. Sans données fictives ni dépendances npm externes. Le site s'appuie sur le véritable backend VYROX Fastify/PostgreSQL ; il ne crée pas une seconde base de licences.
+
+## 0. Mettre à jour le site déjà déployé
+
+Le projet existant utilise le sous-dossier GitHub `VYROX_SITE_VERCEL`. Extraire le ZIP V2 sur le PC, ouvrir ce dossier dans le dépôt, puis remplacer son contenu par **les fichiers et dossiers extraits**, sans ajouter de second dossier ni le ZIP. Enregistrer un nouveau commit sur `main` et laisser Vercel le déployer. Garder `Other`, `Root Directory = VYROX_SITE_VERCEL`, `Build Command = npm run build`, `Output Directory = public`, `Install Command = npm install`, Node 22. Si les fichiers ont été déplacés à la racine depuis, laisser Root Directory vide.
+
+La V2 ajoute des animations à l'apparition, au défilement, au survol et sur les orbites, avec respect de la préférence de réduction des mouvements. Le site public peut être mis à jour indépendamment du backend.
 
 ## 1. Importer le site
 
@@ -12,7 +18,7 @@ Projet unique à importer dans Vercel. Site public responsive, thème spatial, e
 
 | Variable Vercel (serveur uniquement) | Valeur |
 |---|---|
-| `SITE_ORIGIN` | Origine HTTPS du site public, sans chemin ni slash final (ex. `https://vyrox.example.com`) |
+| `SITE_ORIGIN` | Origine HTTPS du site public, sans chemin ni slash final (ex. `https://vyrox-website-alpha.vercel.app`) |
 | `VYROX_BACKEND_URL` | Origine HTTPS du véritable serveur Fastify, différente de celle du site (ex. `https://api.vyrox.example.com`) |
 | `VYROX_OWNER_DISCORD_ID` | Ton identifiant Discord numérique unique, associé au rôle `owner` dans la base VYROX |
 | `VYROX_DOWNLOAD_ORIGIN` | Origine HTTPS qui distribue les fichiers publiés (souvent identique au backend) |
@@ -60,7 +66,7 @@ Le serveur `localhost:8081` n'est pas accessible depuis Vercel. Il faut un hébe
 
 - Connexion e-mail, achat en ligne, prix administrables, support avec tickets, mode maintenance et édition dynamique du site : pas d'API correspondante dans les sources retrouvées. La traduction anglaise actuelle couvre seulement les principaux textes d'accueil. Les tarifs restent non publiés tant qu'ils ne sont pas définis.
 - Le registre financier est en lecture seule et ne constitue pas un système de paiement. Les revenus/téléchargements non mesurés sont affichés comme indisponibles.
-- Les archives MSI/ZIP peuvent dépasser les limites des Vercel Functions. Les téléchargements vont directement vers l'origine de distribution HTTPS configurée. Le panneau peut préparer un brouillon, enregistrer une signature existante et publier une version dont le ZIP est déjà déposé. **Le dépôt des ZIP reste à faire via un mécanisme d'administration direct et sécurisé sur le serveur existant** ; il n'est pas inclus dans le proxy Vercel. Si aucun mécanisme n'est encore accessible dans la configuration de production, utiliser une procédure de publication locale existante dans un environnement contrôlé ou développer un upload direct avec autorisations temporaires avant d'activer cette fonction. Ne pas transférer la clé privée au site. La signature ne doit être générée que par ta procédure Tauri habituelle.
+- Le panneau V2 permet le transfert direct du ZIP au backend via un ticket éphémère, lié au brouillon et à la session propriétaire, à usage unique et valide deux minutes pour **commencer** le transfert. Le ZIP ne traverse pas Vercel. Il faut appliquer l'extension backend décrite ci-dessous. La limite existante du backend est 200 Mio ; le serveur doit avoir suffisamment de mémoire, un stockage persistant et une configuration HTTPS/CORS compatible. La signature Tauri est importée séparément ; ne jamais transmettre la clé privée. Les brouillons et les licences restent sur le backend existant.
 - Les tests utilisent un serveur simulé ; aucun accès à la vraie base ou au compte Discord, ni déploiement réel. Les API ont été raccordées d'après l'instantané du backend, pas une instance V36/V37 vérifiée. Le connecteur doit être compilé et validé sur ton serveur actuel avant production. Aucun examen de sécurité exhaustif n'a été effectué.
 
 ## 5. Vérification locale et production
@@ -78,3 +84,25 @@ Ouvrir `http://localhost:3000`. Le serveur local n'est qu'un aperçu, sans HTTPS
 Avant ouverture au public : vérifier le compte propriétaire, un compte client ordinaire et une session déconnectée. Les accès `/admin` et les API admin doivent renvoyer respectivement succès, refus 403 ou connexion requise 401. Tester une licence non utilisée dans une base de test, vérifier sa remontée dans le logiciel et vérifier une publication signée de test. S'assurer que les règles Vercel redirigent `/v1/*` correctement, notamment avec les paramètres OAuth. Vérifier également l'absence de cache sur les réponses privées et les sauvegardes de la base.
 
 Documentation : https://vercel.com/docs/git ; https://vercel.com/docs/functions/limitations ; https://vercel.com/docs/routing/rewrites
+
+
+## 6. Extension de transfert direct V2 (backend)
+
+Après le connecteur V1 ci-dessus, depuis le dossier extrait du site :
+
+```powershell
+node .\backend-connector\install-upload.mjs "$env:USERPROFILE\Desktop\vyrox-app\server"
+node .\backend-connector\install-upload.mjs "$env:USERPROFILE\Desktop\vyrox-app\server" --apply
+```
+
+La première commande simule, la deuxième sauvegarde `src/server.ts` et ajoute `src/vyrox-upload-tickets.ts`. Adapter le chemin réel. Compiler le backend avec `npm run build`. En cas de retour arrière, restaurer `server.ts` depuis la sauvegarde UPLOAD, puis supprimer seulement le module ajouté. Pour la production : `SITE_ORIGIN` côté Vercel et `WEB_ORIGIN` / `PUBLIC_API_URL` côté backend doivent correspondre à `https://vyrox-website-alpha.vercel.app` (ou au domaine personnalisé choisi). Utiliser une instance backend persistante unique, avec stockage durable et base PostgreSQL existante ; les tickets résident en mémoire. Le transfert doit être testé sur une version de test avant production. Aucun changement de clé de signature.
+
+### Publier une version
+
+1. Aller sur `/admin/releases` après connexion du compte propriétaire.
+2. Créer un brouillon avec version, canal et notes.
+3. Choisir le fichier `.msi.zip` ou `.nsis.zip` produit par Tauri et cliquer sur Envoyer le ZIP. Le transfert passe directement au backend HTTPS. Une nouvelle archive invalide la signature enregistrée.
+4. Choisir le `.sig` associé, puis Enregistrer la signature. Ne pas importer la clé privée.
+5. Publier. Les versions stables deviennent disponibles sur le site ; seules les versions compatibles et signées sont proposées par le manifeste Tauri. Vérifier également l'URL de mise à jour dans l'application Windows et la clé publique existante. Les versions bêta ne sont pas publiées aux clients ordinaires.
+
+L'extension a été appliquée sur une copie de l'instantané backend et vérifiée pour la syntaxe de l'installateur, la répétition de l'installation et les règles de tickets. Le backend Fastify réel, le transfert CORS, la signature, le déploiement et Discord ne sont pas testés de bout en bout. Les tests de la passerelle utilisent un serveur simulé.

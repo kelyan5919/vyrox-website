@@ -4,7 +4,7 @@ const rules=[
  ['GET',/^public\/updates$/,'public'],['GET',/^updates\/tauri\/[a-z0-9_-]+\/[a-z0-9_-]+\/[0-9A-Za-z.-]+$/,'public'],
  ['GET',/^me$/,'user'],['GET',/^account\/subscription$/,'user'],['GET',/^devices$/,'user'],['DELETE',new RegExp(`^devices/${UUID}$`),'user'],['POST',/^(auth\/logout|license\/activate|promo\/redeem)$/,'user'],
  ['GET',/^admin\/(stats|users|licenses|promos|audit|releases|billing\/summary|billing\/invoices)$/,'owner'],['POST',/^admin\/(licenses\/generate|promos|releases\/drafts)$/,'owner'],
- ['POST',new RegExp(`^admin/users/${UUID}/(grant|remove-access|suspend|unsuspend)$`),'owner'],['POST',new RegExp(`^admin/licenses/${UUID}/(ban|revoke)$`),'owner'],['POST',new RegExp(`^admin/promos/${UUID}/status$`),'owner'],['POST',new RegExp(`^admin/releases/drafts/${UUID}/signature$`),'owner'],['POST',new RegExp(`^admin/releases/${UUID}/publish$`),'owner']];
+ ['POST',new RegExp(`^admin/users/${UUID}/(grant|remove-access|suspend|unsuspend)$`),'owner'],['POST',new RegExp(`^admin/licenses/${UUID}/(ban|revoke)$`),'owner'],['POST',new RegExp(`^admin/promos/${UUID}/status$`),'owner'],['POST',new RegExp(`^admin/releases/drafts/${UUID}/(signature|upload-ticket)$`),'owner'],['POST',new RegExp(`^admin/releases/${UUID}/publish$`),'owner']];
 export const classify=(method,route)=>rules.find(([m,r])=>m===method&&r.test(route))?.[2]||null;
 export const isOwner=(user,id)=>typeof id==='string'&&/^\d{16,22}$/.test(id)&&user?.role==='owner'&&user.discordId===id;
 export function origin(value,local=false){const u=new URL(value);if((u.protocol!=='https:'&&!(local&&u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Origine invalide');return u.origin}
