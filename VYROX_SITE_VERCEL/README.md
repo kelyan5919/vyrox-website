@@ -10,7 +10,7 @@ La V2 ajoute des animations à l'apparition, au défilement, au survol et sur le
 
 ## 1. Importer le site
 
-1. Extraire cette archive. Dans GitHub, créer un dépôt privé `vyrox-website` et y importer **le contenu** du dossier extrait (le `package.json`, `vercel.json`, `api/`, `public/`, `lib/`, etc. doivent être à la racine du dépôt). Ne pas mettre les sources de l'application Windows ni les secrets du backend dans ce dépôt.
+1. Extraire cette archive. Dans GitHub, créer un dépôt privé `vyrox-website` et y importer **le contenu** du dossier extrait (le `package.json`, `vercel.json`, `api/`, `public/`, `lib/`, etc. doivent être dans le dossier racine configuré dans Vercel : `VYROX_SITE_VERCEL` pour ton dépôt actuel). Ne pas mettre les sources de l'application Windows ni les secrets du backend dans ce dépôt.
 2. Dans Vercel, New Project → Import Git Repository → GitHub → sélectionner `vyrox-website`.
 3. Framework Preset : Other. Root Directory : racine du dépôt. Les paramètres de build et de sortie sont déjà dans `vercel.json` ; laisser les valeurs du projet.
 4. Déployer. La page publique est visible même sans backend, mais affiche honnêtement que les téléchargements sont indisponibles. L'espace compte et admin échouent de manière fermée tant que le serveur n'est pas configuré.
@@ -106,3 +106,27 @@ La première commande simule, la deuxième sauvegarde `src/server.ts` et ajoute 
 5. Publier. Les versions stables deviennent disponibles sur le site ; seules les versions compatibles et signées sont proposées par le manifeste Tauri. Vérifier également l'URL de mise à jour dans l'application Windows et la clé publique existante. Les versions bêta ne sont pas publiées aux clients ordinaires.
 
 L'extension a été appliquée sur une copie de l'instantané backend et vérifiée pour la syntaxe de l'installateur, la répétition de l'installation et les règles de tickets. Le backend Fastify réel, le transfert CORS, la signature, le déploiement et Discord ne sont pas testés de bout en bout. Les tests de la passerelle utilisent un serveur simulé.
+
+## 7. V2.2 — Avis authentiques et présentation
+
+**Site** : importer le contenu de ce ZIP dans le dossier GitHub existant `VYROX_SITE_VERCEL/`, sans créer de sous-dossier supplémentaire. Cliquer sur Commit changes. Conserver Root Directory = `VYROX_SITE_VERCEL`, Output Directory = `public`, Build Command = `npm run build`. Le bandeau V2.1 est inclus. Les cartes des formules et le guide en trois étapes ont été retravaillés sans promettre de gains ou de risque nul ; les tarifs Premium et Ultra restent non définis, et les paiements non intégrés.
+
+**Backend** : arrêter le backend, sauvegarder sa base PostgreSQL et les sources. Si nécessaire, installer le connecteur v1 décrit au §2 puis le connecteur de transfert au §6 pour conserver l'upload. Depuis le dossier extrait du site :
+
+```powershell
+node .\backend-connector\install-reviews.mjs "$env:USERPROFILE\Desktop\vyrox-app\server"
+node .\backend-connector\install-reviews.mjs "$env:USERPROFILE\Desktop\vyrox-app\server" --apply
+```
+
+Adapter le chemin réel. La première commande est une simulation. La seconde sauvegarde `src/server.ts`, ajoute `src/vyrox-reviews.ts` et enregistre ses routes. Si le script refuse la structure, ne pas forcer. Dans le dossier backend, compiler (`npm run build`) puis redémarrer selon la procédure existante. Le rôle SQL utilisé au démarrage doit pouvoir créer une table et un index dans la base ; le module crée uniquement `vyrox_web_reviews` et son index. Utiliser PostgreSQL existant, jamais une base vide si tu veux conserver les comptes. Si besoin, faire créer cette table par l'administrateur de base avant démarrage. Ne pas exposer PostgreSQL sur Internet. En cas de retour arrière, restaurer `server.ts` depuis `_VYROX_BACKUP_REVIEWS_*`; la table est conservée afin de ne pas perdre les avis. Ne pas appliquer l'ancienne sauvegarde par-dessus des correctifs plus récents.
+
+**Utilisation** : une personne connectée à `/account` peut déposer une note de 1 à 5 et un commentaire (10–1000 caractères), avec consentement à la publication du pseudo Discord. Un avis par compte ; toute modification repasse en attente. Le propriétaire ouvre `/admin/reviews` et peut publier, refuser avec motif ou retirer du site. La note et le texte ne sont pas modifiables par l'administrateur. Modérer indépendamment du nombre d'étoiles (spam, insultes, données personnelles, hors sujet). L'auteur peut retirer son avis. Seuls les avis publiés sont renvoyés par la route publique, sans ID de compte ni données privées. La moyenne utilise tous les avis publiés ; le site affiche au plus les 100 derniers et rafraîchit toutes les 30 secondes lorsque l'onglet est visible. Le carrousel est activé à partir de cinq avis, avec pause et respect du mouvement réduit. Aucun avis fictif ni badge de client payant non vérifié. Si aucun avis n'existe, le site l'indique.
+
+**Vérifications** : 12 tests Node réussis (passerelle HTTP simulée, autorisation, module de modération avec base simulée et tickets d'upload), syntaxe JavaScript vérifiée et installateur testé sur une copie de l'instantané du backend. Le SQL réel, la compilation TypeScript Fastify complète, le rendu navigateur et le déploiement n'ont pas été vérifiés. Le backend HTTPS, les variables Vercel et la connexion Discord restent indispensables pour utiliser les avis et l'administration. Les traductions sont partielles.
+
+
+## V2.3 — Typographie et fluidité
+
+Le site, le compte et l'administration utilisent Inter (Google Fonts, sans fichier de police embarqué), avec Segoe UI et les polices système en secours si le navigateur bloque le chargement. Les CSP autorisent uniquement les origines de police nécessaires. La typographie est moins serrée, sans contours fins sur les chiffres ou le bandeau. Les animations du texte sont principalement des fondus; les cartes entrent avec un déplacement discret et ne sont plus agrandies au survol. Les boucles décoratives sont suspendues lorsque l'onglet est masqué et respectent les préférences de réduction des mouvements.
+
+Importer les fichiers dans le dossier GitHub VYROX_SITE_VERCEL existant, sans modifier Root Directory ni les variables Vercel. Aucun changement de base de données ni de module backend par rapport à V2.2.

@@ -1,5 +1,6 @@
 const UUID='[0-9a-fA-F-]{36}';
 const rules=[
+ ['GET',/^public\/reviews$/,'public'],['GET',/^reviews\/me$/,'user'],['POST',/^reviews\/me$/,'user'],['DELETE',/^reviews\/me$/,'user'],['GET',/^admin\/reviews$/,'owner'],['POST',new RegExp(`^admin/reviews/${UUID}/moderate$`),'owner'],
  ['GET',/^auth\/discord\/(start|callback)$/,'public'],['POST',/^auth\/app\/(start|poll)$/,'desktop'],
  ['GET',/^public\/updates$/,'public'],['GET',/^updates\/tauri\/[a-z0-9_-]+\/[a-z0-9_-]+\/[0-9A-Za-z.-]+$/,'public'],
  ['GET',/^me$/,'user'],['GET',/^account\/subscription$/,'user'],['GET',/^devices$/,'user'],['DELETE',new RegExp(`^devices/${UUID}$`),'user'],['POST',/^(auth\/logout|license\/activate|promo\/redeem)$/,'user'],
