@@ -1,0 +1,112 @@
+
+> vyrox-website@1.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: deny by default and separate owner routes
+ok 1 - deny by default and separate owner routes
+  ---
+  duration_ms: 1.745415
+  type: 'test'
+  ...
+# Subtest: owner must match exact identity and role
+ok 2 - owner must match exact identity and role
+  ---
+  duration_ms: 0.166456
+  type: 'test'
+  ...
+# Subtest: origin validation
+ok 3 - origin validation
+  ---
+  duration_ms: 0.440973
+  type: 'test'
+  ...
+# Subtest: cookie parsing fails closed on duplicate
+ok 4 - cookie parsing fails closed on duplicate
+  ---
+  duration_ms: 0.204483
+  type: 'test'
+  ...
+# Subtest: only trusted binary links
+ok 5 - only trusted binary links
+  ---
+  duration_ms: 0.233656
+  type: 'test'
+  ...
+# Subtest: admin section cannot inject HTML
+ok 6 - admin section cannot inject HTML
+  ---
+  duration_ms: 0.245554
+  type: 'test'
+  ...
+# Subtest: HTTP gateway: public access, protected admin and mutation, OAuth state
+ok 7 - HTTP gateway: public access, protected admin and mutation, OAuth state
+  ---
+  duration_ms: 78.442745
+  type: 'test'
+  ...
+# Subtest: login uses only configured Discord provider and correct entry point
+ok 8 - login uses only configured Discord provider and correct entry point
+  ---
+  duration_ms: 4.996201
+  type: 'test'
+  ...
+# Subtest: unconfigured or unavailable server never presents an active OAuth button
+ok 9 - unconfigured or unavailable server never presents an active OAuth button
+  ---
+  duration_ms: 0.712696
+  type: 'test'
+  ...
+# Subtest: Ultra preview and account switch are present on both pages
+ok 10 - Ultra preview and account switch are present on both pages
+  ---
+  duration_ms: 1.271994
+  type: 'test'
+  ...
+# Subtest: reviews route authorization is explicit and admin section exists
+ok 11 - reviews route authorization is explicit and admin section exists
+  ---
+  duration_ms: 1.087421
+  type: 'test'
+  ...
+# (node:9715) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: backend review handlers: consent, rating, owner only, no publication before moderation, withdrawal
+ok 12 - backend review handlers: consent, rating, owner only, no publication before moderation, withdrawal
+  ---
+  duration_ms: 101.093228
+  type: 'test'
+  ...
+# (node:9721) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: upload tickets are private owner routes
+ok 13 - upload tickets are private owner routes
+  ---
+  duration_ms: 1.385862
+  type: 'test'
+  ...
+# Subtest: ticket bound to draft and origin, single use
+ok 14 - ticket bound to draft and origin, single use
+  ---
+  duration_ms: 0.881246
+  type: 'test'
+  ...
+# Subtest: expired tickets and capacity
+ok 15 - expired tickets and capacity
+  ---
+  duration_ms: 1.308658
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 266.440326
+
+> vyrox-website@1.0.0 build
+> node --check api/gateway.js && node --check public/site.js && node --check public/panel.js && node --check public/motion.js && node --check backend-connector/install-upload.mjs && node --check backend-connector/install-reviews.mjs
+
