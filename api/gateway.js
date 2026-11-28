@@ -2,7 +2,11 @@ import {classify,isOwner,origin,cookieValue,sameOriginMutation,isState,cleanDown
 import {message,account,admin,loginView} from '../lib/views.mjs';
 const local=process.env.VYROX_LOCAL_DEV==='1'&&process.env.VERCEL!=='1';
 const session='opt_session',stateCookie='vyrox_oauth_state';
-function settings(){return {site:origin(process.env.SITE_ORIGIN,local),backend:origin(process.env.VYROX_BACKEND_URL,local),distribution:origin(process.env.VYROX_DOWNLOAD_ORIGIN||process.env.VYROX_BACKEND_URL,local),owner:process.env.VYROX_OWNER_DISCORD_ID||''}}
+function configuredOrigin(name,value){
+ if(typeof value!=='string'||!value.trim()){console.error(`[VYROX CONFIG V29] ${name}: MISSING`);throw Error('Configuration missing');}
+ try{return origin(value,local)}catch{console.error(`[VYROX CONFIG V29] ${name}: INVALID`);throw Error('Configuration invalid');}
+}
+function settings(){return {site:configuredOrigin('SITE_ORIGIN',process.env.SITE_ORIGIN),backend:configuredOrigin('VYROX_BACKEND_URL',process.env.VYROX_BACKEND_URL),distribution:configuredOrigin('VYROX_DOWNLOAD_ORIGIN',process.env.VYROX_DOWNLOAD_ORIGIN||process.env.VYROX_BACKEND_URL),owner:process.env.VYROX_OWNER_DISCORD_ID||''}}
 function json(res,status,body){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(body))}
 function html(res,status,body){res.statusCode=status;res.setHeader('Content-Type','text/html; charset=utf-8');res.end(body)}
 function redirect(res,url){res.statusCode=303;res.setHeader('Location',url);res.end()}
@@ -14,7 +18,7 @@ async function identity(cfg,req){const cookie=safeCookie(req);if(!cookie)return 
 function stateHeader(value,clear=false){return `${stateCookie}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${clear?0:600}${local?'':'; Secure'}`}
 function query(req){const parsed=new URL(req.url,'http://internal.invalid');return {...Object.fromEntries(parsed.searchParams),...(req.query||{})}}
 export default async function handler(req,res){
- res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff');
+ res.setHeader('X-Vyrox-Gateway','v29-config-diagnostic');res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff');
  const q=query(req),view=typeof q.view==='string'?q.view:null,route=typeof q.route==='string'?q.route:null,method=req.method||'GET';
  if((view&&route)||(!view&&!route))return bad(res,404,'Route inconnue.');
  if(view&&(method!=='GET'||!['admin','account','login','admin-login'].includes(view)))return bad(res,404,'Page inconnue.');

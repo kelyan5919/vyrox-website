@@ -1,0 +1,7 @@
+VYROX V2.8 — diagnostic de configuration Vercel
+Remplacer uniquement api/gateway.js dans le depot GitHub du site (pas le backend Render).
+Commit sur main, deployer en Production. Ouvrir /v1/me sans session puis Vercel > Logs (Runtime Logs).
+Chercher [VYROX CONFIG V29]. MISSING = variable absente/vide, INVALID = origine invalide.
+Aucune valeur, aucun token, aucune URL OAuth n'est journalise par ce correctif.
+Le code reste fail-closed. Le header X-Vyrox-Gateway: v29-config-diagnostic identifie la version.
+Si la configuration est valide, /v1/me sans session renvoie HTTP 401 Connexion requise.
