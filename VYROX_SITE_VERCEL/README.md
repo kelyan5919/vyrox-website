@@ -1,3 +1,7 @@
+# V2.4 — Island & Stream
+
+Menu flottant responsive, bandeau pleine largeur en boucle (environ 83 px/s avec mesure dynamique), commande pause/reprise et possibilité de lancer explicitement le bandeau si la préférence de réduction des animations est active. Nouvelle section Transparence. L’identité VYROX et les API existantes sont conservées. Voir `CONFIGURATION_ADMIN.md` et `check-connection.mjs` pour raccorder le backend existant. Aucun serveur réel ni compte n’est configuré par ce ZIP.
+
 # VYROX — Site web V2 et espace propriétaire
 
 Projet unique à importer dans Vercel. Site public responsive, thème spatial, espace client et administration distincte. Sans données fictives ni dépendances npm externes. Le site s'appuie sur le véritable backend VYROX Fastify/PostgreSQL ; il ne crée pas une seconde base de licences.

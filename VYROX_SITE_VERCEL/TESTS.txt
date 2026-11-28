@@ -1,3 +1,5 @@
+V2.4 : npm run build et npm test : 12/12. Contrôle syntaxique check-connection.mjs. Contrôle du navigateur Chromium tenté, mais navigation refusée par la politique de l’environnement (ERR_BLOCKED_BY_ADMINISTRATOR). Aucun rendu Vercel ni connexion Discord réelle testé.
+
 
 > vyrox-website@1.0.0 test
 > node --test tests/*.test.mjs
